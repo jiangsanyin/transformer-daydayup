@@ -2,7 +2,7 @@
 # 本地微调 DeepSeek-R1-Distill-Llama-8B
 #
 # 功能简介
-# 使用 MLX LM 对 DeepSeek R1 8B 进行 LoRA 微调。Apple Silicon Mac 使用 Metal，Linux 可使用 CPU。
+# 在 Apple Silicon Mac 上使用 MLX LM 和 Metal GPU 对 DeepSeek R1 8B 进行 LoRA 微调。
 # 脚本检查本地模型文件，读取中文医疗问答数据的全部样本，将问题、推理过程和答案
 # 拼成训练文本。LoRA 冻结基座权重，只训练新增的低秩适配器。使用 MLX 4-bit 权重时，
 # 基座在训练期间保持量化，可降低内存占用。加上 --demo 可以查看微调前后的示例输出。
@@ -16,12 +16,12 @@
 #          传入目录时，脚本读取其中的 medical_o1_sft_Chinese.json。
 #
 # 安装 Python 依赖
-#   Apple Silicon Mac
+#   在已激活的 Python 环境中运行以下命令
 #     python -m pip install "mlx-lm[train]==0.32.2" rich
-#   Ubuntu 22.04 x86_64（CPU，glibc 2.35）
-#     python -m pip install "mlx[cpu]==0.32.2" "mlx-lm[train]==0.32.2" rich
-#   MLX LM 会安装 NumPy 和 Transformers；rich 用于显示训练日志和进度。
-#   Ubuntu 命令固定 MLX CPU 版本，以使用兼容Ubuntu22.04 LTS上 glibc 2.35 的预编译包。
+#
+#   mlx-lm 会安装 Apple Silicon 版 MLX，以及 NumPy 和 Transformers。
+#   rich 用于显示训练日志和进度。
+#   脚本的 --mask-prompt 按 MLX LM 0.32.2 的损失掩码行为实现。
 #
 # 使用方法（在项目根目录运行，将两个路径换成本机的实际路径）
 #   deepseek_model_dir="$HOME/AI_models/DeepSeek-R1-Distill-Llama-8B-4bit"
@@ -37,7 +37,7 @@
 # 输出包含 adapters.safetensors 和 adapter_config.json，配置中记录 mask_prompt 的设置。
 # 加 --demo 查看微调前后的输出。另起进程推理时，加载基座模型和适配器。传入 --help 查看全部参数。
 
-"""使用 MLX LM 对本地 DeepSeek R1 模型进行 LoRA 微调。"""
+"""在 Apple Silicon Mac 上使用 MLX LM 对本地 DeepSeek R1 模型进行 LoRA 微调。"""
 
 import argparse
 import json
